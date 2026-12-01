@@ -24,7 +24,7 @@ namespace net.vieapps.Services.OTPs.Authenticator
 		{
 			var stopwatch = Stopwatch.StartNew();
 			this.Statistics.RpcEntered();
-			this.WriteLogsAsync(requestInfo, $"Begin request ({requestInfo.Verb} {requestInfo.GetURI()})").Execute();
+			this.WriteServiceLog(requestInfo, $"Begin request ({requestInfo.Verb} {requestInfo.GetURI()})");
 			try
 			{
 				// check
@@ -65,9 +65,9 @@ namespace net.vieapps.Services.OTPs.Authenticator
 				else if (!otp.IsEquals(requestInfo.Extra.ContainsKey("Password") ? requestInfo.Extra["Password"].Decrypt(this.EncryptionKey) : ""))
 					return Task.FromException<JToken>(new OTPLoginFailedException());
 
-				this.WriteLogsAsync(requestInfo, $"Success response - Execution times: {stopwatch.GetElapsedTimes()}").Execute();
+				this.WriteServiceLog(requestInfo, $"Success response - Execution times: {stopwatch.GetElapsedTimes()}");
 				if (this.IsDebugResultsEnabled)
-					this.WriteLogsAsync(requestInfo, $"- Request: {requestInfo.ToString(this.JsonFormat)}" + "\r\n" + $"- Response: {json?.ToString(this.JsonFormat)}").Execute();
+					this.WriteServiceLog(requestInfo, $"- Request: {requestInfo.ToString(this.JsonFormat)}" + "\r\n" + $"- Response: {json?.AsString(this.JsonFormat)}");
 				return Task.FromResult<JToken>(json);
 			}
 			catch (Exception ex)
